@@ -75,8 +75,13 @@ module.exports = function (eleventyConfig) {
 	// Learn more: https://www.11ty.dev/docs/copy/
 	// ═════════════════════════════════════════════════════════════════════════
 
-	eleventyConfig.addPassthroughCopy("./src/assets"); // Static assets
-	eleventyConfig.addPassthroughCopy("./src/admin"); // CMS admin files
+	// ⚠ NOT the blanket ./src/assets copy the kit ships. That one copies the folder
+	// verbatim, so public/ also gets the raw .less sources and every full-size image
+	// ORIGINAL, none of which anything references. CSS and JS come from the
+	// processors and images from the sharp plugin, so only these three need copying.
+	eleventyConfig.addPassthroughCopy("./src/assets/favicons");
+	eleventyConfig.addPassthroughCopy("./src/assets/fonts");
+	eleventyConfig.addPassthroughCopy("./src/assets/svgs");
 	eleventyConfig.addPassthroughCopy("./src/_redirects"); // Redirect rules
 
 	// ═════════════════════════════════════════════════════════════════════════

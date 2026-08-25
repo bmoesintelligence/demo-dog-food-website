@@ -10,3 +10,11 @@ package = "netlify-plugin-cache"
     "public/assets/images", # Processed images - adjust to match your outputDir
     ".cache" # Remote Assets
   ]
+
+# ⚠ DEMO BUILD - a business that does not exist. A header-level noindex backs up
+# the <meta name="robots"> in layouts/base.html, so the site stays out of search
+# results even for responses that are not HTML pages.
+[[headers]]
+  for = "/*"
+  [headers.values]
+  X-Robots-Tag = "noindex, nofollow"

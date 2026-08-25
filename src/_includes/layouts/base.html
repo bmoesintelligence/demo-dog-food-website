@@ -8,6 +8,14 @@
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="description" content="{{ description }}">
+
+        <!-- ⚠ DEMO BUILD. This site depicts a business that does not exist, so it
+             must never be indexed. Backed up by an X-Robots-Tag header in
+             netlify.toml, which also covers non-HTML responses.
+             robots.txt deliberately ALLOWS crawling: a Disallow would block the
+             crawl and leave the URL indexable from external links, with this tag
+             never read. -->
+        <meta name="robots" content="noindex, nofollow">
         <link rel="canonical" href="{{ client.domain }}{{ page.url }}">
         <meta name="generator" content="{{ eleventy.generator }}">
 
@@ -16,8 +24,14 @@
         <meta property="og:description" content="{{ description }}"/>
         <meta property="og:type" content="website"/>
         <meta property="og:url" content="{{ client.domain }}{{ page.url }}"/>
-        <meta property="og:image" content="{{ image or "/assets/images/logo-small.png" }}"/>
-        <meta property="og:image:secure_url" content="{{ image or "/assets/images/logo-small.png" }}"/>
+        <!-- ⚠ The kit ships these RELATIVE and pointing at /assets/images/logo-small.png,
+             a file it does not include. Scrapers do not resolve relative urls, so every
+             shared link previews blank and nothing errors. Absolute now; the card itself
+             is still TODO - ship a real 1200x630 at /assets/images/og-card.jpg and
+             passthrough-copy it (never getUrl: scrapers cache by url, a content hash
+             breaks that). -->
+        <meta property="og:image" content="{{ client.domain }}{{ image or "/assets/images/og-card.jpg" }}"/>
+        <meta property="og:image:secure_url" content="{{ client.domain }}{{ image or "/assets/images/og-card.jpg" }}"/>
 
         <!--Favicons-->
         <!-- https://realfavicongenerator.net/ -->
@@ -35,7 +49,6 @@
 
         <!-- Sitewide Stylesheets and Scripts -->
         <link rel="stylesheet" href="/assets/css/root.css">
-        <script defer src="/assets/js/dark.js"></script>
         <script defer src="/assets/js/nav.js"></script>
 
         {% block head %}{% endblock %}

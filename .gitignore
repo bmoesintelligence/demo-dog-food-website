@@ -2,3 +2,12 @@
 .cache
 node_modules
 public
+
+# Source art: comps, layered exports, original photography. Heavy, and nothing in
+# the build references it. The README is kept so the folder documents itself.
+design/*
+!design/README.md
+
+# The cleanup scripts move rather than delete, so this is the kit's demo content
+# and the removed Decap/blog files. Kept locally to restore from, not shipped.
+scripts/deleted/
