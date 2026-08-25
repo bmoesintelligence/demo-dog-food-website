@@ -1,6 +1,6 @@
 ---
-title: "Welcome"
-description: "Your new website"
+title: "Moe Balls | Hand-rolled dough balls for dogs"
+description: "Demo build for a fictional dog treat brand. Oat-and-chickpea dough balls, rolled by hand and baked slow, in three flavours."
 permalink: "/"
 tags: "sitemap" # content/content.json will make sure that all pages in content/ are marked with a "sitemap" tag, for automatic sitemap generation. As index.html is not in content/, we need to add it here to ensure the root page is included in the sitemap generation
 ---
@@ -22,27 +22,387 @@ tags: "sitemap" # content/content.json will make sure that all pages in content/
         <link rel="stylesheet" href="/assets/css/local.css"/>
     {% endif %}
 
-    <!-- To ensure proper validation, prevent errors, and encourage developers to check, schema's are an opt-in feature. They're very bespoke and requires some customising  -->
-    <!-- Uncomment the code below to enable Structured Data, and test it when you deploy to Netlify - https://developers.google.com/search/docs/appearance/structured-data -->
-    <!-- {% include "components/home-schema.html" %} -->
+    {# ⚠ Structured data stays OFF on this site, deliberately. LocalBusiness or
+       Product markup would assert that this page represents a real business
+       selling a real product, which is exactly what it does not. Schema that
+       disagrees with the page is what earns a manual action.
+       Note that this is a Nunjucks comment, not an HTML one: wrapping a
+       Nunjucks tag in an HTML comment does NOT disable it, Eleventy still
+       resolves the include and fails the build if the file is gone. #}
+{% endblock %}
+
+{% block preheader %}
+<!-- ============================================ -->
+<!--             Marquee - top, navy              -->
+<!-- ============================================ -->
+
+{#
+  Sits ABOVE the nav, per the comp.
+
+  Two things about the structure:
+  - The item sequence is REPEATED (`repeat` below) until the list is naturally
+    wider than any viewport. That is what guarantees the seamless loop, and it
+    is why every gap can stay an identical `gap` value. The earlier version
+    used `space-around` + `min-width: 100vw` to guarantee the fill, which
+    dumped the leftover space unevenly around each word.
+  - The whole list is then duplicated once, and the keyframe translates the
+    track by exactly -50%, i.e. one list copy.
+  The second copy is aria-hidden so the strapline is announced once, not twice.
+#}
+{% set navyNotes = ["Ships nationwide", "Rolled by hand", "Baked Mondays", "Small batch"] %}
+<div class="cs-marquee cs-marquee-navy" aria-label="Shop notes">
+    <div class="cs-marquee-track">
+        {% for copy in [1, 2] %}
+        <ul class="cs-marquee-list"{% if copy == 2 %} aria-hidden="true"{% endif %}>
+            {% for repeat in [1, 2, 3] %}{% for note in navyNotes %}
+            <li class="cs-marquee-item">{{ note }}</li>
+            {% endfor %}{% endfor %}
+        </ul>
+        {% endfor %}
+    </div>
+</div>
 {% endblock %}
 
 {% block body %}
-    <section id="welcome">
-        <div class="cs-container">
-            <div class="cs-content">
-                <h1>Welcome to Your New Website</h1>
-                <p>
-                    This template has been stripped to its bare minimum. All demo content
-                    has been moved to <code>scripts/deleted/</code> and can be safely deleted
-                    once you no longer need it.
-                </p>
-                <p>
-                    Get started by reading the
-                    Quick Start Guide
-                    section in the README.
-                </p>
+
+<!-- ============================================ -->
+<!--                    Hero                      -->
+<!-- ============================================ -->
+
+<section id="hero-1115">
+    <div class="cs-container">
+        <div class="cs-content">
+            <span class="cs-topper">{{ client.wordmarkScript }}</span>
+            <h1 class="cs-title">Sunday treat club</h1>
+            <span class="cs-script cs-hero-script">rolled by hand</span>
+            <p class="cs-text">
+                Oat-and-chickpea dough balls, rolled one at a time and slow-baked
+                so the middle stays chewy. Five ingredients, and a dog who has
+                opinions about all of them.
+            </p>
+            <div class="cs-button-row">
+                <a href="#flavors" class="cs-button-solid">Shop the tray</a>
+                <span class="cs-label cs-price-meta">$18 &middot; 6.7 oz</span>
             </div>
         </div>
-    </section>
+
+        {# Hero image. The salmon disc is a decorative backdrop; the bag sits on
+           top of it as real content, so the group is NOT aria-hidden any more -
+           only the disc and the seal are. The bag is above the fold, so it is
+           eager + high priority rather than lazy. #}
+        <div class="cs-image-group">
+            <div class="cs-picture-wrapper" aria-hidden="true"></div>
+            <picture class="cs-picture cs-hero-picture">
+                <source type="image/avif"
+                        sizes="(min-width: 90rem) 590px, (min-width: 64rem) 520px, (min-width: 48rem) 470px, 240px"
+                        srcset="{% getUrl "/assets/images/bag-peanut-butter.webp" | resize({ width: 420 }) | avif(codec.avif) %} 420w,
+                                {% getUrl "/assets/images/bag-peanut-butter.webp" | resize({ width: 620 }) | avif(codec.avif) %} 620w,
+                                {% getUrl "/assets/images/bag-peanut-butter.webp" | resize({ width: 900 }) | avif(codec.avif) %} 900w">
+                <source type="image/webp"
+                        sizes="(min-width: 90rem) 590px, (min-width: 64rem) 520px, (min-width: 48rem) 470px, 240px"
+                        srcset="{% getUrl "/assets/images/bag-peanut-butter.webp" | resize({ width: 420 }) | webp(codec.webp) %} 420w,
+                                {% getUrl "/assets/images/bag-peanut-butter.webp" | resize({ width: 620 }) | webp(codec.webp) %} 620w,
+                                {% getUrl "/assets/images/bag-peanut-butter.webp" | resize({ width: 900 }) | webp(codec.webp) %} 900w">
+                <img class="cs-bag cs-hero-bag" src="{% getUrl "/assets/images/bag-peanut-butter.webp" | resize({ width: 900 }) | png %}"
+                     alt="A stand-up bag of Moe Balls peanut butter dog treats"
+                     width="930" height="1545" decoding="async" fetchpriority="high">
+            </picture>
+            <!--Seal. Text on a circular path, so it is real type rather than
+                an image and costs nothing extra to ship.-->
+            <div class="cs-seal" aria-hidden="true">
+                <svg class="cs-seal-svg" viewBox="0 0 120 120" focusable="false">
+                    <defs>
+                        <path id="sealArc" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/>
+                    </defs>
+                    <circle cx="60" cy="60" r="58" class="cs-seal-ring"/>
+                    <text class="cs-seal-text">
+                        <textPath href="#sealArc" startOffset="0%">GOOD DOG SUPPLY CO. &middot; EST 2026 &middot;</textPath>
+                    </text>
+                    <g class="cs-seal-sun">
+                        <circle cx="60" cy="60" r="9"/>
+                        <g class="cs-seal-rays">
+                            <line x1="60" y1="42" x2="60" y2="47"/>
+                            <line x1="60" y1="73" x2="60" y2="78"/>
+                            <line x1="42" y1="60" x2="47" y2="60"/>
+                            <line x1="73" y1="60" x2="78" y2="60"/>
+                            <line x1="47" y1="47" x2="51" y2="51"/>
+                            <line x1="69" y1="69" x2="73" y2="73"/>
+                            <line x1="47" y1="73" x2="51" y2="69"/>
+                            <line x1="69" y1="51" x2="73" y2="47"/>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!--Wave divider-->
+    <svg class="cs-wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M0,24 C240,4 480,44 720,24 C960,4 1200,44 1440,24" fill="none"/>
+        <path d="M0,34 C240,14 480,54 720,34 C960,14 1200,54 1440,34" fill="none"/>
+    </svg>
+</section>
+
+<!-- ============================================ -->
+<!--            Marquee - cream, mixed            -->
+<!-- ============================================ -->
+
+{# Same structure as the navy band above. Taller, and mixes all three faces:
+   wide-tracked Josefin label, Lilita One display, Yellowtail script. #}
+{% set creamNotes = [
+    { text: "Five ingredients",            style: "" },
+    { text: "good boy fuel",               style: "cs-marquee-display" },
+    { text: "rolled fresh, one at a time", style: "cs-marquee-script" }
+] %}
+<div class="cs-marquee cs-marquee-cream" aria-label="Shop notes">
+    <div class="cs-marquee-track cs-marquee-reverse">
+        {% for copy in [1, 2] %}
+        <ul class="cs-marquee-list"{% if copy == 2 %} aria-hidden="true"{% endif %}>
+            {% for repeat in [1, 2, 3, 4] %}{% for note in creamNotes %}
+            <li class="cs-marquee-item {{ note.style }}">{{ note.text }}</li>
+            {% endfor %}{% endfor %}
+        </ul>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!--                Side By Side                  -->
+<!-- ============================================ -->
+
+<section id="sbsr-2526" class="cs-band-navy">
+    <div class="cs-container">
+        <div class="cs-content">
+            <span class="cs-topper">&ldquo;Moe&rdquo; is the family name</span>
+            <h2 class="cs-title">What&rsquo;s a Moe Ball?</h2>
+            <span class="cs-script cs-story-script">the dough part was taken</span>
+            <p class="cs-text">
+                A dough ball for dogs. Oat and chickpea flour worked into a soft
+                dough, rolled by hand, and baked slow so the middle stays chewy
+                instead of going hard.
+            </p>
+            <p class="cs-text">
+                It started in a home kitchen, for one dog with strong opinions and
+                a person with time on their hands. That is still roughly how it
+                works, just with a bigger oven.
+            </p>
+            <a href="#flavors" class="cs-button-solid cs-button-yellow">Shop the tray</a>
+        </div>
+
+        <div class="cs-picture-wrapper">
+            <div class="cs-photo-slot">
+                <span class="cs-slot-label">Story photo</span>
+                <span class="cs-slot-hint">hands rolling dough, or the founder and the dog</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!--            Flavors / product grid            -->
+<!-- ============================================ -->
+
+<section id="services-1975">
+    <div class="cs-container">
+        <div class="cs-content">
+            <span class="cs-topper">The line-up</span>
+            <h2 class="cs-title">This week&rsquo;s tray</h2>
+            <span class="cs-script cs-flavors-script">baked Monday, limited trays</span>
+        </div>
+
+        {# Card order is sky / salmon / yellow, matching the comp.
+           ⚠ Each bag is predominantly its own flavour colour, so this order
+           puts every bag on a card of roughly its own hue. Measured colour
+           delta of bag body against card: peanut butter 80, pumpkin 21,
+           sweet potato 140 - the pumpkin bag has very little separation from
+           its background. Left as-is deliberately; the fix if it ever matters
+           is a stronger drop-shadow on .cs-bag, not a different card colour. #}
+        <ul class="cs-card-group" id="flavors">
+            <li class="cs-item cs-item-sky">
+                <picture class="cs-picture">
+                    <source type="image/avif" srcset="{% getUrl "/assets/images/bag-peanut-butter.webp" | resize({ width: 460 }) | avif(codec.avif) %}">
+                    <source type="image/webp" srcset="{% getUrl "/assets/images/bag-peanut-butter.webp" | resize({ width: 460 }) | webp(codec.webp) %}">
+                    <img class="cs-bag" src="{% getUrl "/assets/images/bag-peanut-butter.webp" | resize({ width: 460 }) | png %}"
+                         alt="A stand-up bag of Moe Balls peanut butter dog treats" width="930" height="1545" loading="lazy" decoding="async">
+                </picture>
+                <div class="cs-flex">
+                    <h3 class="cs-h3">Peanut butter</h3>
+                    <p class="cs-item-text">
+                        The house favourite. Oat flour, chickpea flour and real
+                        peanut butter, rolled a little larger than the rest.
+                    </p>
+                </div>
+                <div class="cs-item-foot">
+                    <span class="cs-label cs-price">$18</span>
+                    <button class="cs-button-solid cs-button-navy cs-add" type="button">Add</button>
+                </div>
+            </li>
+
+            <li class="cs-item cs-item-salmon">
+                <picture class="cs-picture">
+                    <source type="image/avif" srcset="{% getUrl "/assets/images/bag-pumpkin-spice.webp" | resize({ width: 460 }) | avif(codec.avif) %}">
+                    <source type="image/webp" srcset="{% getUrl "/assets/images/bag-pumpkin-spice.webp" | resize({ width: 460 }) | webp(codec.webp) %}">
+                    <img class="cs-bag" src="{% getUrl "/assets/images/bag-pumpkin-spice.webp" | resize({ width: 460 }) | png %}"
+                         alt="A stand-up bag of Moe Balls pumpkin spice dog treats" width="930" height="1545" loading="lazy" decoding="async">
+                </picture>
+                <div class="cs-flex">
+                    <h3 class="cs-h3">Pumpkin spice</h3>
+                    <p class="cs-item-text">
+                        Autumn, as interpreted by a dog. Soft-baked and cut small
+                        enough to hand over one at a time.
+                    </p>
+                </div>
+                <div class="cs-item-foot">
+                    <span class="cs-label cs-price">$18</span>
+                    <button class="cs-button-solid cs-button-navy cs-add" type="button">Add</button>
+                </div>
+            </li>
+
+            <li class="cs-item cs-item-yellow">
+                <picture class="cs-picture">
+                    <source type="image/avif" srcset="{% getUrl "/assets/images/bag-sweet-potato.webp" | resize({ width: 460 }) | avif(codec.avif) %}">
+                    <source type="image/webp" srcset="{% getUrl "/assets/images/bag-sweet-potato.webp" | resize({ width: 460 }) | webp(codec.webp) %}">
+                    <img class="cs-bag" src="{% getUrl "/assets/images/bag-sweet-potato.webp" | resize({ width: 460 }) | png %}"
+                         alt="A stand-up bag of Moe Balls sweet potato dog treats" width="930" height="1545" loading="lazy" decoding="async">
+                </picture>
+                <div class="cs-flex">
+                    <h3 class="cs-h3">Sweet potato</h3>
+                    <p class="cs-item-text">
+                        Four ingredients and the longest bake of the three. The
+                        quiet one, and the one that sells out first.
+                    </p>
+                </div>
+                <div class="cs-item-foot">
+                    <span class="cs-label cs-price">$18</span>
+                    <button class="cs-button-solid cs-button-navy cs-add" type="button">Add</button>
+                </div>
+            </li>
+
+            <li class="cs-item cs-item-wide cs-band-navy">
+                <div class="cs-photo-slot cs-photo-slot-card">
+                    <span class="cs-slot-label">Product photo</span>
+                    <span class="cs-slot-hint">no mixed-bag artwork yet</span>
+                </div>
+                <div class="cs-flex">
+                    <h3 class="cs-h3">The mixed bag</h3>
+                    <p class="cs-item-text">
+                        All three, one bag, for households that cannot reach
+                        consensus.
+                    </p>
+                </div>
+                <div class="cs-item-foot">
+                    <span class="cs-label cs-price">$44</span>
+                    <button class="cs-button-solid cs-button-yellow cs-add" type="button">Add</button>
+                </div>
+            </li>
+        </ul>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!--            Reviews - PLACEHOLDER             -->
+<!-- ============================================ -->
+
+{#
+  ⚠ DELIBERATELY EMPTY, and it must stay that way on this site.
+  This is a demo build for a business that does not exist, so there are no
+  customers and nothing real to quote. Invented pull-quotes with names under
+  them read as genuine to anyone skimming, which is everyone, and a "demo"
+  label in the footer does not undo that. The band exists so the layout and
+  the type are visible; the content slot is labelled as vacant.
+  On a real client site this is where collected reviews go, after launch.
+#}
+<section id="reviews-2248">
+    <div class="cs-container">
+        <div class="cs-content">
+            <span class="cs-topper">Word of mouth</span>
+            <h2 class="cs-title">Reviews land here</h2>
+            <p class="cs-text">
+                Placeholder band. {{ client.name }} is a fictional brand, so there
+                are no customers and nothing to quote. On a live build this is
+                where real reviews go once they exist.
+            </p>
+        </div>
+        <ul class="cs-card-group">
+            <li class="cs-item">
+                <span class="cs-label cs-placeholder-tag">Review slot</span>
+                <p class="cs-item-text">Awaiting a real customer quote.</p>
+            </li>
+            <li class="cs-item">
+                <span class="cs-label cs-placeholder-tag">Review slot</span>
+                <p class="cs-item-text">Awaiting a real customer quote.</p>
+            </li>
+            <li class="cs-item">
+                <span class="cs-label cs-placeholder-tag">Review slot</span>
+                <p class="cs-item-text">Awaiting a real customer quote.</p>
+            </li>
+        </ul>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!--                 Ingredients                  -->
+<!-- ============================================ -->
+
+<section id="stats-1306">
+    <div class="cs-container" id="ingredients">
+        <div class="cs-content">
+            <span class="cs-topper">Ingredients</span>
+            <h2 class="cs-title">Five things. That&rsquo;s it.</h2>
+            <p class="cs-text">
+                Read the whole list out loud without practicing first. We&rsquo;ll wait.
+            </p>
+        </div>
+        <!-- Sublabels are shop notes, not nutrition claims. Nothing here says
+             what the food does, on purpose - see CLAUDE.md. -->
+        <ul class="cs-card-group">
+            <li class="cs-item cs-item-sky">
+                <span class="cs-number">Oat flour</span>
+                <span class="cs-stat">The base</span>
+            </li>
+            <li class="cs-item cs-item-salmon">
+                <span class="cs-number">Chickpea flour</span>
+                <span class="cs-stat">The body</span>
+            </li>
+            <li class="cs-item cs-item-yellow cs-item-lg">
+                <span class="cs-number">Peanut butter</span>
+                <span class="cs-stat">The reason</span>
+            </li>
+            <li class="cs-item cs-item-navy">
+                <span class="cs-number">Pumpkin</span>
+                <span class="cs-stat">The colour</span>
+            </li>
+            <li class="cs-item cs-item-coral cs-item-sm">
+                <span class="cs-number">Flaxseed</span>
+                <span class="cs-stat">The finish</span>
+            </li>
+        </ul>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!--                     CTA                      -->
+<!-- ============================================ -->
+
+<section id="cta-1394">
+    <div class="cs-container" id="bake-list">
+        <div class="cs-content">
+            <span class="cs-topper">The bake list</span>
+            <h2 class="cs-title">Fresh trays go out every Monday</h2>
+            <p class="cs-text">
+                We bake to order and stop when the trays are gone. Get on the list
+                and we&rsquo;ll tell you what&rsquo;s rolling before it sells out.
+            </p>
+            <!-- Inert on purpose: no action, no method, nothing to submit to.
+                 A demo site must not look like it is collecting addresses. -->
+            <form class="cs-form" name="Bake List" onsubmit="return false;">
+                <label class="cs-sr-only" for="cs-email-1394">Email address</label>
+                <input class="cs-input" type="email" id="cs-email-1394" name="email"
+                       placeholder="you@example.com" autocomplete="email">
+                <button class="cs-button-solid cs-button-navy cs-submit" type="submit">Keep me posted</button>
+            </form>
+        </div>
+    </div>
+</section>
+
 {% endblock %}

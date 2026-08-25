@@ -15,7 +15,18 @@
  * then be an unlicensed copy of their identity sitting on a public URL.
  */
 module.exports = {
-    name: "Example Dog Food",
+    // ⚠ DISPLAY BRAND, and the one value on this site that sits OUTSIDE the
+    // Example namespace described above. It comes from the design comp
+    // (design/moe-balls-v5-full-page.png) rather than from the placeholder
+    // conventions, and it is deliberately kept to these two fields so that
+    // reverting is a two-line edit rather than a search across every section.
+    //
+    // Checked 2026-08-25: no dog treat brand trades as "Moe Balls". There IS a
+    // real "Moe's Healthy Pets" selling dog supplements, which is adjacent but
+    // not the same mark. Every contact detail below stays reserved-placeholder
+    // regardless, so nothing here can be dialled, posted to or emailed.
+    name: "Moe Balls",
+    wordmarkScript: "good dog supply co.",
     email: "hello@example.com",
     phoneForTel: "999-999-9999",
     phoneFormatted: "(999) 999-9999",

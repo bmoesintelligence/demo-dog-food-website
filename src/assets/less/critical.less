@@ -1,49 +1,311 @@
-// ─────────────────────────────────────────────────────────────────────────────
-// CRITICAL PAGE STYLES
-// Above-the-fold and high-priority styles for the home page's landing section.
-// Put the first section of the home page in here, so it loads immediately.
-// The rest of the home page styles in local.css will be deferred and
-// ─────────────────────────────────────────────────────────────────────────────
+/*-- -------------------------- -->
+<---           Hero             -->
+<--- -------------------------- -*/
 
-// Demo styles - Delete me!
-#welcome {
-    padding: 100px 16px;
+/* Above-the-fold only, home page only. Everything below the hero lives in
+   local.less; anything shared across sections lives in root.less, because
+   critical.css is not loaded on interior pages.
 
-    .cs-container {
-        max-width: 1280px;
-        margin: 0 auto;
-    }
+   Section id is the CodeStitch stitch it came from (hero-1115). The markup
+   skeleton and cs- class naming are the stitch's; the styling is written to
+   design/moe-balls-v5-full-page.png rather than kept from it. */
 
-    .cs-content {
-        max-width: 800px;
-        margin: 0 auto;
-        text-align: center;
-    }
+/* Mobile - 360px */
+@media only screen and (min-width: 0rem) {
+	#hero-1115 {
+		position: relative;
+		display: flex;
+		align-items: center;
+		background-color: var(--sky);
 
-    h1 {
-        margin-bottom: 24px;
-        font-size: clamp(2rem, 5vw, 3rem);
-    }
+		/* ── The fold ──────────────────────────────────────────────────────
+		   Fill exactly what is left of the viewport once the navy marquee, the
+		   nav and the cream marquee below have taken their share, so that band
+		   lands on the fold on open. Both subtracted values are pinned tokens
+		   in root.less.
 
-    p {
-        margin-bottom: 16px;
-        font-size: 1.125rem;
-        line-height: 1.6;
-    }
+		   ⚠ dvh, not vh. On mobile Safari and Chrome, 100vh is the LARGEST
+		   viewport (chrome retracted), so a vh-based hero is taller than what
+		   you can actually see and the band sits below the fold anyway. dvh
+		   tracks the visible viewport.
 
-    code {
-        padding: 2px 8px;
-        background: #f4f4f4;
-        border-radius: 4px;
-        font-family: monospace;
-    }
+		   ⚠ min-height, not height. Squeezing a viewport shorter than the
+		   content would otherwise overlap the wave and clip the button. Below
+		   roughly 620px tall the hero simply grows and the page scrolls, which
+		   is the correct failure. */
+		min-height: calc(100dvh - var(--marqueeHeightNavy) - var(--marqueeHeightCream) - var(--navHeight));
+		/* ⚠ Bottom padding only needs to clear the wave (48px tall, offset 18px
+		   from the bottom). Anything beyond that is spend from the fold budget,
+		   and at 1440x800 the old 4rem was exactly what pushed the band 3px
+		   past the fold. */
+		padding: clamp(1.25rem, 2.5vw, 2rem) 1rem clamp(2.5rem, 3.5vw, 3.25rem);
 
-    a {
-        color: var(--primary);
-        text-decoration: underline;
+		.cs-container {
+			/* paints above .cs-wave - see the note on it below */
+			z-index: 1;
+			position: relative;
+			width: 100%;
+			max-width: (1280/16rem);
+			margin: auto;
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: clamp(1.5rem, 4vw, 3rem);
+		}
 
-        &:hover {
-            opacity: 0.8;
-        }
-    }
+		/* ⚠ .cs-topper is display:block globally, so this wrapper must be a
+		   column flex box with align-items: flex-start or the pill stretches
+		   the full container width. Every section repeats this for that reason. */
+		.cs-content {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			width: 100%;
+			text-align: left;
+		}
+
+		.cs-topper {
+			/* on the sky ground the coral inks are too low-contrast; navy is
+			   8.07:1 here and matches the comp */
+			color: var(--navy);
+		}
+
+		.cs-title {
+			font-size: var(--heroFontSize);
+			line-height: 0.92em;
+			max-width: (12/1em);
+			margin-bottom: (10/16rem);
+			color: var(--navy);
+		}
+
+		.cs-hero-script {
+			margin-bottom: (16/16rem);
+		}
+
+		.cs-text {
+			max-width: (34/1em);
+			margin-bottom: (24/16rem);
+		}
+
+		.cs-button-row {
+			display: flex;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: (12/16rem) (24/16rem);
+		}
+
+		.cs-price-meta {
+			color: var(--navy);
+		}
+
+		/* ── Image group ────────────────────────────────────────────────── */
+		.cs-image-group {
+			position: relative;
+			width: 100%;
+			/* ⚠ Bounded by viewport HEIGHT as well as width. Stacked on mobile
+			   the circle is the tallest thing in the hero, so sizing it purely
+			   on width pushes the cream band below the fold on any short
+			   viewport. 34vh keeps it inside the budget. */
+			max-width: min((420/16rem), 27vh);
+			margin: 0 auto;
+		}
+
+		/* The disc. Purely a colour backdrop now - the product bag sits on top
+		   of it rather than inside it, so there is no clipping and the bag can
+		   overhang the circle. */
+		.cs-picture-wrapper {
+			width: 100%;
+			aspect-ratio: 1;
+			border-radius: 50%;
+			background-color: var(--salmon);
+			/* the cream ring in the comp */
+			box-shadow: 0 0 0 (10/16rem) var(--cream);
+		}
+
+		/* ⚠ Absolutely positioned over the disc, NOT inside it. Putting the bag
+		   inside .cs-picture-wrapper would inherit its border-radius clip and
+		   cut the corners off the packaging. */
+		/* ⚠ The box is stretched with negative top/bottom insets and the image
+		   then FILLS it. Do not size the image with a percentage height
+		   instead: as a centred grid item its percentage height resolves
+		   against an indefinite container, and the used value came out
+		   855px against an expected 585px - silently 46% too big, spilling the
+		   bag through the wave and into the band below. Insets are definite,
+		   so the box is definite, so object-fit has something real to fit. */
+		.cs-hero-picture {
+			position: absolute;
+			/* ⚠ No overhang on mobile. The disc is only ~228px there and sits
+			   much closer to the section's bottom edge, so a 4% overhang put
+			   the bag straight through the wave. The 48rem block below adds it
+			   back once there is room. */
+			inset: 0;
+			display: block;
+		}
+
+		.cs-hero-bag {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			filter: drop-shadow(0 (14/16rem) (20/16rem) rgba(27, 44, 107, 0.26));
+		}
+
+		/* ── Seal ───────────────────────────────────────────────────────── */
+		.cs-seal {
+			position: absolute;
+			bottom: (-12/16rem);
+			left: (-8/16rem);
+			width: clamp(5rem, 18vw, 7.5rem);
+			aspect-ratio: 1;
+			border-radius: 50%;
+			background-color: var(--navy);
+			display: grid;
+			place-items: center;
+		}
+
+		.cs-seal-svg {
+			width: 100%;
+			height: 100%;
+			/* slow rotation, decorative */
+			animation: cs-seal-spin 28s linear infinite;
+		}
+
+		.cs-seal-ring {
+			fill: none;
+			stroke: var(--cream);
+			stroke-width: 1.5;
+			opacity: 0.55;
+		}
+
+		.cs-seal-text {
+			/* ⚠ Josefin Sans is variable, declared 300 600. Anything outside
+			   that range gets synthesised silently. */
+			font-family: var(--labelFont);
+			font-size: (11/16rem);
+			font-weight: 600;
+			letter-spacing: 0.18em;
+			fill: var(--cream);
+			text-transform: uppercase;
+		}
+
+		.cs-seal-sun {
+			fill: var(--yellow);
+		}
+
+		.cs-seal-rays {
+			stroke: var(--yellow);
+			stroke-width: 2.5;
+			stroke-linecap: round;
+			fill: none;
+		}
+
+		@keyframes cs-seal-spin {
+			to {
+				transform: rotate(360deg);
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.cs-seal-svg {
+				animation: none;
+			}
+		}
+
+		/* ── Wave divider ───────────────────────────────────────────────── */
+		/* ⚠ Sits BEHIND the hero content. On mobile and tablet the image group
+		   is the last thing in a stacked layout, so its bottom edge is always
+		   nearer the section's bottom than the wave is - no amount of padding
+		   separates them without spending fold budget. Layering the wave under
+		   the content lets it pass behind the disc, which is what it looks like
+		   it should do anyway. z-index needs a non-static position to apply,
+		   which .cs-container gets below. */
+		.cs-wave {
+			z-index: 0;
+			position: absolute;
+			bottom: (18/16rem);
+			left: 0;
+			width: 100%;
+			height: (48/16rem);
+
+			path {
+				stroke: var(--cream);
+				stroke-width: 2;
+				opacity: 0.75;
+			}
+		}
+	}
+}
+
+/* Short viewports. Not a width breakpoint - this is about how much vertical
+   room the hero actually has. Below this the fold budget is tight enough that
+   the stacked rhythm has to give before the headline does. */
+@media only screen and (max-height: 52rem) {
+	#hero-1115 {
+		padding-top: 1rem;
+		/* ⚠ keep >= 2.5rem: the wave sits 18px off the bottom and is 48px
+		   tall, so anything tighter lets it cross the button. */
+		padding-bottom: 2.5rem;
+
+		.cs-container {
+			gap: 1rem;
+		}
+
+		.cs-text {
+			margin-bottom: (16/16rem);
+		}
+
+		.cs-hero-script {
+			margin-bottom: (10/16rem);
+		}
+	}
+}
+
+/* Tablet - 768px */
+@media only screen and (min-width: 48rem) {
+	#hero-1115 {
+		.cs-image-group {
+			/* ⚠ keep the vh bound: a bare width here would undo the mobile
+			   rule and let the circle outgrow the fold again at tablet */
+			max-width: min((520/16rem), 42vh);
+		}
+
+		/* room to overhang the disc now, without reaching the wave */
+		.cs-hero-picture {
+			inset: -4% 0;
+		}
+
+		.cs-seal {
+			bottom: (4/16rem);
+			left: (-28/16rem);
+		}
+	}
+}
+
+/* Small Desktop - 1024px */
+/* ⚠ Nested @media must omit `only screen` - nesting it compiles to an invalid
+   `and only screen and`. This block is top level, so it keeps it. */
+@media only screen and (min-width: 64rem) {
+	#hero-1115 {
+		/* ⚠ no extra padding-top here. The section is a centred flex box with
+		   a computed min-height now, so asymmetric padding shifts the content
+		   off centre instead of adding breathing room. */
+
+		.cs-container {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+			gap: clamp(3rem, 6vw, 6rem);
+		}
+
+		.cs-content {
+			width: 50%;
+			max-width: (600/16rem);
+		}
+
+		.cs-image-group {
+			width: 46%;
+			/* same reasoning as mobile: the circle must not outgrow the fold */
+			max-width: min((620/16rem), 58vh);
+			margin: 0;
+		}
+	}
 }

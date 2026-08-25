@@ -1,0 +1,620 @@
+/* Below-the-fold home page sections. The hero is in critical.less and anything
+   shared across sections is in root.less, because critical.css only loads on
+   the home page.
+
+   Section ids are the CodeStitch stitches these came from. The markup skeleton
+   and cs- class naming are the stitches'; the styling is written to
+   design/moe-balls-v5-full-page.png rather than kept from them. */
+
+/*-- -------------------------- -->
+<---      Side By Side          -->
+<--- -------------------------- -*/
+
+/* Mobile - 360px */
+@media only screen and (min-width: 0rem) {
+	#sbsr-2526 {
+		padding: var(--sectionPadding);
+		background-color: var(--navy);
+
+		.cs-container {
+			width: 100%;
+			max-width: (1280/16rem);
+			margin: auto;
+			display: flex;
+			flex-direction: column;
+			gap: clamp(2.5rem, 6vw, 4rem);
+		}
+
+		/* ⚠ column flex + flex-start, or the block-level .cs-topper stretches */
+		.cs-content {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			text-align: left;
+		}
+
+		.cs-topper {
+			/* on navy the coral inks drop under 3:1; sky is 8.07:1 inverted */
+			color: var(--sky);
+		}
+
+		.cs-title {
+			color: var(--yellow);
+			margin-bottom: (10/16rem);
+		}
+
+		.cs-story-script {
+			color: var(--salmon);
+			margin-bottom: (24/16rem);
+		}
+
+		.cs-text {
+			color: var(--cream);
+
+			+ .cs-text {
+				margin-top: (20/16rem);
+			}
+		}
+
+		.cs-button-solid {
+			margin-top: (32/16rem);
+		}
+
+		.cs-picture-wrapper {
+			width: 100%;
+			aspect-ratio: 4 / 3.4;
+			border-radius: (28/16rem);
+			overflow: hidden;
+		}
+
+		.cs-photo-slot {
+			background-color: var(--sky);
+			box-shadow: inset 0 0 0 2px rgba(27, 44, 107, 0.25);
+		}
+
+		/* coralInk is only 3.53:1 on sky, and this hint is 14px */
+		.cs-slot-hint {
+			color: var(--navy);
+		}
+	}
+}
+
+/* Small Desktop - 1024px */
+@media only screen and (min-width: 64rem) {
+	#sbsr-2526 {
+		.cs-container {
+			flex-direction: row;
+			align-items: center;
+			gap: clamp(3rem, 6vw, 5.5rem);
+		}
+
+		.cs-content {
+			width: 46%;
+		}
+
+		.cs-picture-wrapper {
+			width: 54%;
+		}
+	}
+}
+
+/*-- -------------------------- -->
+<---     Flavors / products     -->
+<--- -------------------------- -*/
+
+/* Mobile - 360px */
+@media only screen and (min-width: 0rem) {
+	#services-1975 {
+		padding: var(--sectionPadding);
+		background-color: var(--cream);
+
+		.cs-container {
+			width: 100%;
+			max-width: (1280/16rem);
+			margin: auto;
+		}
+
+		.cs-content {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			text-align: left;
+			margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+		}
+
+		.cs-flavors-script {
+			margin-top: (8/16rem);
+		}
+
+		.cs-card-group {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: (24/16rem);
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+
+		.cs-item {
+			display: flex;
+			flex-direction: column;
+			padding: (20/16rem);
+			border-radius: (24/16rem);
+			background-color: var(--sky);
+		}
+
+		.cs-item-sky {
+			background-color: var(--sky);
+		}
+		.cs-item-salmon {
+			background-color: var(--salmon);
+		}
+		.cs-item-yellow {
+			background-color: var(--yellow);
+		}
+
+		/* The wide navy card. .cs-band-navy also swaps the focus ring colour,
+		   which is set in root.less. */
+		.cs-item-wide {
+			background-color: var(--navy);
+
+			.cs-h3 {
+				color: var(--yellow);
+			}
+
+			.cs-item-text,
+			.cs-price {
+				color: var(--cream);
+			}
+
+			.cs-photo-slot {
+				background-color: var(--card);
+			}
+		}
+
+		/* ── Product bags ──────────────────────────────────────────────────
+		   Transparent PNGs keyed out of the supplied artwork, so there is no
+		   photo panel behind them - the bag sits directly on the card colour.
+		   4/5 box with object-fit: contain, so the three bags (which came out
+		   of the cut at slightly different crops) all draw the same size. */
+		.cs-picture {
+			display: block;
+			width: 100%;
+		}
+
+		/* ⚠ The aspect-ratio belongs on the IMG, not on the <picture>.
+		   On the picture it silently does nothing: the img inside is
+		   height: 100% of a parent whose height is indefinite, so it resolves
+		   to auto, the img takes its natural 620x1030 ratio, and the picture
+		   then grows to fit its content rather than to its own aspect-ratio.
+		   No error, no warning - the box is just 623px tall instead of 464. */
+		.cs-bag {
+			display: block;
+			width: 100%;
+			height: auto;
+			/* Square, not 4/5. The bags are ~0.6 ratio so object-fit: contain
+			   makes them HEIGHT-constrained in any box taller than they are
+			   wide: a 4/5 box drew them 279x463 and the cards read as very
+			   tall. Square keeps the same bag proportions, 20% shorter. */
+			aspect-ratio: 1;
+			object-fit: contain;
+			/* the original artwork's own shadow went with the checkerboard;
+			   this puts a soft one back so the bag sits on the card */
+			filter: drop-shadow(0 (10/16rem) (14/16rem) rgba(27, 44, 107, 0.22));
+		}
+
+		/* Only the wide "mixed bag" card still uses a slot - there is no
+		   artwork for it yet. */
+		.cs-photo-slot {
+			aspect-ratio: 1;
+			height: auto;
+			border-radius: (16/16rem);
+			background-color: var(--card);
+			box-shadow: inset 0 0 0 2px rgba(27, 44, 107, 0.22);
+		}
+
+		.cs-flex {
+			margin-top: (18/16rem);
+		}
+
+		.cs-h3 {
+			font-family: var(--displayFont);
+			/* ⚠ Lilita One is single-weight: 400 only, never 700 */
+			font-weight: 400;
+			font-size: (22/16rem);
+			letter-spacing: -0.01em;
+			line-height: 1.1em;
+			margin: 0 0 (8/16rem) 0;
+			color: var(--navy);
+		}
+
+		.cs-item-text {
+			font-family: var(--bodyFont);
+			font-size: (14.5/16rem);
+			line-height: 1.55em;
+			margin: 0;
+			color: var(--navy);
+		}
+
+		.cs-item-foot {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: (16/16rem);
+			margin-top: (20/16rem);
+		}
+
+		.cs-price {
+			font-size: (16/16rem);
+			letter-spacing: 0.16em;
+			color: var(--navy);
+		}
+
+		.cs-add {
+			padding: (11/16rem) (22/16rem);
+			font-size: (12/16rem);
+		}
+	}
+}
+
+/* Tablet - 768px */
+@media only screen and (min-width: 48rem) {
+	#services-1975 {
+		.cs-card-group {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+}
+
+/* Small Desktop - 1024px */
+@media only screen and (min-width: 64rem) {
+	#services-1975 {
+		.cs-content {
+			/* the script accent sits out to the right of the heading */
+			display: grid;
+			grid-template-columns: 1fr auto;
+			align-items: end;
+			column-gap: (32/16rem);
+		}
+
+		.cs-topper,
+		.cs-title {
+			grid-column: 1;
+		}
+
+		.cs-flavors-script {
+			grid-column: 2;
+			grid-row: 2;
+			justify-self: end;
+			margin-top: 0;
+			margin-bottom: (8/16rem);
+		}
+
+		.cs-card-group {
+			grid-template-columns: repeat(3, 1fr);
+		}
+
+		/* the mixed bag spans the full row under the three flavours */
+		.cs-item-wide {
+			grid-column: 1 / -1;
+			flex-direction: row;
+			align-items: center;
+			gap: (32/16rem);
+			padding: (28/16rem);
+
+			.cs-photo-slot {
+				width: (200/16rem);
+				flex-shrink: 0;
+			}
+
+			.cs-flex {
+				margin-top: 0;
+				flex: 1;
+			}
+
+			.cs-item-foot {
+				margin-top: 0;
+				flex-direction: column;
+				align-items: flex-end;
+				gap: (12/16rem);
+			}
+		}
+	}
+}
+
+/*-- -------------------------- -->
+<---   Reviews - PLACEHOLDER    -->
+<--- -------------------------- -*/
+
+/* ⚠ This band is deliberately empty and must stay that way while this is a
+   demo. See the note in src/index.html. The styling here is written so a
+   vacant slot reads as obviously vacant rather than as a design flourish. */
+
+/* Mobile - 360px */
+@media only screen and (min-width: 0rem) {
+	#reviews-2248 {
+		padding: var(--sectionPadding);
+		background-color: var(--salmon);
+
+		.cs-container {
+			width: 100%;
+			max-width: (1280/16rem);
+			margin: auto;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+		}
+
+		.cs-content {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+		}
+
+		.cs-topper {
+			/* 6.70:1 on the salmon band; coralInk is only 2.3:1 here */
+			color: var(--navy);
+		}
+
+		.cs-title {
+			color: var(--navy);
+		}
+
+		.cs-text {
+			color: var(--navy);
+			text-align: center;
+			max-width: (36/1em);
+		}
+
+		.cs-card-group {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: (20/16rem);
+			width: 100%;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+
+		.cs-item {
+			display: flex;
+			flex-direction: column;
+			gap: (12/16rem);
+			min-height: (180/16rem);
+			padding: (24/16rem);
+			border-radius: (20/16rem);
+			background-color: var(--cream);
+			/* dashed, so an empty slot reads as a slot */
+			box-shadow: inset 0 0 0 2px rgba(27, 44, 107, 0.25);
+		}
+
+		.cs-placeholder-tag {
+			color: var(--coralInk);
+		}
+
+		.cs-item-text {
+			font-family: var(--bodyFont);
+			font-size: (15/16rem);
+			line-height: 1.6em;
+			margin: 0;
+			color: var(--navy);
+			opacity: 0.75;
+		}
+	}
+}
+
+/* Tablet - 768px */
+@media only screen and (min-width: 48rem) {
+	#reviews-2248 {
+		.cs-card-group {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+}
+
+/*-- -------------------------- -->
+<---        Ingredients         -->
+<--- -------------------------- -*/
+
+/* Mobile - 360px */
+@media only screen and (min-width: 0rem) {
+	#stats-1306 {
+		padding: var(--sectionPadding);
+		background-color: var(--cream);
+
+		.cs-container {
+			width: 100%;
+			max-width: (1280/16rem);
+			margin: auto;
+		}
+
+		.cs-content {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			text-align: left;
+			margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+		}
+
+		.cs-card-group {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: center;
+			gap: (20/16rem);
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+
+		/* The circles. Sizes vary per the comp, which is what stops this
+		   reading as a stats row. */
+		.cs-item {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: (4/16rem);
+			width: clamp(8.5rem, 26vw, 11.5rem);
+			aspect-ratio: 1;
+			padding: (12/16rem);
+			border-radius: 50%;
+			text-align: center;
+		}
+
+		.cs-item-lg {
+			width: clamp(10rem, 30vw, 13.5rem);
+		}
+
+		.cs-item-sm {
+			width: clamp(7.5rem, 22vw, 10rem);
+		}
+
+		.cs-item-sky {
+			background-color: var(--sky);
+		}
+		.cs-item-salmon {
+			background-color: var(--salmon);
+		}
+		.cs-item-yellow {
+			background-color: var(--yellow);
+		}
+		.cs-item-navy {
+			background-color: var(--navy);
+		}
+		/* ⚠ --coralFill, not --coral: this circle carries a navy label, and the
+		   raw accent only reaches 4.26:1 behind it. */
+		.cs-item-coral {
+			background-color: var(--coralFill);
+		}
+
+		.cs-number {
+			font-family: var(--displayFont);
+			/* ⚠ single-weight face: 400 only */
+			font-weight: 400;
+			font-size: clamp(1rem, 2.4vw, 1.375rem);
+			letter-spacing: -0.01em;
+			line-height: 1.1em;
+			color: var(--navy);
+		}
+
+		.cs-stat {
+			font-family: var(--labelFont);
+			font-size: (11/16rem);
+			font-weight: 600;
+			letter-spacing: 0.24em;
+			text-transform: uppercase;
+			color: var(--navy);
+		}
+
+		/* Navy circle needs the light type. Cream on navy is 11.72:1. */
+		.cs-item-navy {
+			.cs-number,
+			.cs-stat {
+				color: var(--cream);
+			}
+		}
+
+		/* ⚠ Cream on any coral is under 3:1, so this label stays navy rather
+		   than flipping light the way the navy circle does. On --coralFill
+		   that is 4.76:1. */
+		.cs-item-coral {
+			.cs-number,
+			.cs-stat {
+				color: var(--navy);
+			}
+		}
+	}
+}
+
+/*-- -------------------------- -->
+<---            CTA             -->
+<--- -------------------------- -*/
+
+/* Mobile - 360px */
+@media only screen and (min-width: 0rem) {
+	#cta-1394 {
+		padding: var(--sectionPadding);
+		background-color: var(--yellow);
+
+		.cs-container {
+			width: 100%;
+			max-width: (1280/16rem);
+			margin: auto;
+		}
+
+		.cs-content {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			text-align: left;
+			max-width: (640/16rem);
+		}
+
+		.cs-topper {
+			/* 4.5:1 minimum on yellow; coralInk clears it, navy is safer still */
+			color: var(--navy);
+		}
+
+		.cs-title {
+			color: var(--navy);
+			margin-bottom: (16/16rem);
+		}
+
+		.cs-text {
+			color: var(--navy);
+			margin-bottom: (32/16rem);
+		}
+
+		.cs-form {
+			display: flex;
+			flex-direction: column;
+			gap: (12/16rem);
+			width: 100%;
+			max-width: (520/16rem);
+		}
+
+		.cs-input {
+			width: 100%;
+			height: (56/16rem);
+			padding: 0 (24/16rem);
+			border: none;
+			border-radius: (999/16rem);
+			background-color: var(--cream);
+			font-family: var(--bodyFont);
+			font-size: (16/16rem);
+			color: var(--navy);
+
+			&::placeholder {
+				/* 4.6:1 on cream - a placeholder is still text */
+				color: #6b6552;
+			}
+		}
+
+		.cs-submit {
+			width: 100%;
+			height: (56/16rem);
+		}
+	}
+}
+
+/* Tablet - 768px */
+@media only screen and (min-width: 48rem) {
+	#cta-1394 {
+		.cs-form {
+			flex-direction: row;
+			max-width: (620/16rem);
+		}
+
+		.cs-input {
+			flex: 1;
+		}
+
+		.cs-submit {
+			width: auto;
+			flex-shrink: 0;
+		}
+	}
+}

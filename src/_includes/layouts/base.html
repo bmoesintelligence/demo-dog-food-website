@@ -26,12 +26,18 @@
         <meta property="og:url" content="{{ client.domain }}{{ page.url }}"/>
         <!-- ⚠ The kit ships these RELATIVE and pointing at /assets/images/logo-small.png,
              a file it does not include. Scrapers do not resolve relative urls, so every
-             shared link previews blank and nothing errors. Absolute now; the card itself
-             is still TODO - ship a real 1200x630 at /assets/images/og-card.jpg and
-             passthrough-copy it (never getUrl: scrapers cache by url, a content hash
-             breaks that). -->
+             shared link previews blank and nothing errors. Absolute now, and the card
+             is real: 1200x630 at /assets/images/og-card.jpg, PASSTHROUGH-COPIED in
+             .eleventy.js rather than run through getUrl - scrapers cache previews by
+             url, so a content hash would invalidate every one already scraped. -->
         <meta property="og:image" content="{{ client.domain }}{{ image or "/assets/images/og-card.jpg" }}"/>
         <meta property="og:image:secure_url" content="{{ client.domain }}{{ image or "/assets/images/og-card.jpg" }}"/>
+        <meta property="og:image:width" content="1200"/>
+        <meta property="og:image:height" content="630"/>
+        <meta property="og:image:alt" content="{{ client.name }} - hand-rolled dough balls for dogs. Demo build."/>
+        <!-- Without this X/Twitter renders a small square thumbnail instead of the
+             full-width card, which is most of the point of shipping one. -->
+        <meta name="twitter:card" content="summary_large_image"/>
 
         <!--Favicons-->
         <!-- https://realfavicongenerator.net/ -->
@@ -39,13 +45,18 @@
         <link rel="icon" type="image/svg+xml" href="/assets/favicons/favicon.svg"/>
         <link rel="shortcut icon" href="/assets/favicons/favicon.ico"/>
         <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicons/apple-touch-icon.png"/>
-        <meta name="apple-mobile-web-app-title" content="Starter Kit"/>
+        <meta name="apple-mobile-web-app-title" content="{{ client.name }}"/>
         <link rel="manifest" href="/assets/favicons/site.webmanifest"/>
 
         <!-- Preloads -->
-        <link rel="preload" as="image" href="/assets/svgs/logo-black.svg">
-        <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/roboto-v29-latin-regular.woff2" crossorigin>
-        <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/roboto-v29-latin-700.woff2" crossorigin>
+        <!-- Only the two faces that paint above the fold: the Lilita One hero
+             headline and the Karla body copy under it. Yellowtail and Josefin
+             Sans are left to load normally - preloading all four just makes
+             them compete with each other for the same early bandwidth.
+             ⚠ These paths must track src/assets/fonts/. A preload aimed at a
+             file that no longer exists 404s on every page and nothing errors. -->
+        <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/lilita-one-latin-400.woff2" crossorigin>
+        <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/karla-latin-var.woff2" crossorigin>
 
         <!-- Sitewide Stylesheets and Scripts -->
         <link rel="stylesheet" href="/assets/css/root.css">
@@ -58,6 +69,11 @@
     <body>
         <!--Screen reader skip main nav-->
         <a class="skip" aria-label="skip to main content" href="#main">Click To Skip To Main Content</a>
+
+        {# Anything that must sit ABOVE the nav. The home page puts its navy
+           announcement marquee here. Deliberately outside <main>: a strip of
+           shop notes above the navigation is not main content. #}
+        {% block preheader %}{% endblock %}
 
         {% include "sections/header.html" %}
         <main id="main">

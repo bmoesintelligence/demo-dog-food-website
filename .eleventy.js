@@ -84,6 +84,35 @@ module.exports = function (eleventyConfig) {
 	eleventyConfig.addPassthroughCopy("./src/assets/svgs");
 	eleventyConfig.addPassthroughCopy("./src/_redirects"); // Redirect rules
 
+	// ⚠ The share card is passthrough-copied, NOT run through {% getUrl %}.
+	// Scrapers cache link previews by URL, and getUrl appends a content hash -
+	// so every rebuild would mint a new filename and invalidate every preview
+	// that had already been scraped. A stable path is worth more here than the
+	// few KB the pipeline would save. This is a single-file copy because
+	// src/assets/images is deliberately NOT copied wholesale.
+	eleventyConfig.addPassthroughCopy({ "./src/assets/images/og-card.jpg": "assets/images/og-card.jpg" });
+
+	// ═════════════════════════════════════════════════════════════════════════
+	// WATCH TARGETS
+	// ═════════════════════════════════════════════════════════════════════════
+
+	// ⚠ LOAD-BEARING, and only because the passthrough above is narrowed.
+	// Eleventy watches template files, data files and passthrough-copy targets.
+	// It does NOT watch .less or .js natively — the kit got that for free from its
+	// blanket addPassthroughCopy("./src/assets"), which swept the whole tree into
+	// the watcher. Narrowing that to favicons/fonts/svgs silently took LESS and JS
+	// out of the watch, so saving a stylesheet triggered no rebuild, the
+	// "eleventy.after" processors never ran, and nothing hot-reloaded.
+	eleventyConfig.addWatchTarget("./src/assets/less/");
+	eleventyConfig.addWatchTarget("./src/assets/js/");
+
+	// The processors write to public/ from an "after" hook, i.e. AFTER the dev
+	// server has already been told the build finished. Watching the built files
+	// too turns a CSS save into a style injection instead of a lagged reload.
+	eleventyConfig.setServerOptions({
+		watch: ["public/assets/css/**/*.css", "public/assets/js/**/*.js"],
+	});
+
 	// ═════════════════════════════════════════════════════════════════════════
 	// FILTERS
 	// Transform data in templates at build time

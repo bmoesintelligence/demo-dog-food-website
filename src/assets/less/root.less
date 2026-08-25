@@ -13,34 +13,141 @@
 @media only screen and (min-width: 0px) {
 	/* All elements in the library derive their variables and base styles from this central sheet, simplifying site-wide edits. For instance, if you want to modify how your h2's appear across the site, you just update it once in the global styles, and the changes apply everywhere. */
 	:root {
-		--primary: #ff6a3e;
-		--primaryLight: #ffba43;
-		--secondary: #ffba43;
-		--secondaryLight: #ffba43;
-		--headerColor: #1a1a1a;
-		--bodyTextColor: #4e4b66;
-		--bodyTextColorWhite: #fafbfc;
+		/* ── Palette ──────────────────────────────────────────────────────
+		   Sampled off design/moe-balls-v5-full-page.png, not eyeballed.
+		   Components must use the SEMANTIC aliases below these, never the
+		   raw values, so a palette change stays a single edit.
+		   ⚠ LESS never evaluates custom-property values: literal rem only
+		   in here, the (n/16rem) house style is for ordinary declarations. */
+		--navy: #1b2c6b;
+		--cream: #fbf3de;
+		--card: #f1ead7;
+		--sky: #b7cfe4;
+		--coral: #e8705c;
+		--yellow: #e9c556;
+		--salmon: #f4a79a;
 
-		/* 13px - 16px */
-		--topperFontSize: clamp(0.8125rem, 1.6vw, 1rem);
-		/* 31px - 49px */
-		--headerFontSize: clamp(1.9375rem, 3.9vw, 3.0625rem);
+		/* ⚠ --coral is a FILL colour and nothing else. It is 2.75:1 on cream
+		   and 1.89:1 on sky, so it fails AA as text on every light ground
+		   this site uses, at any size. --coralInk is the same hue darkened
+		   to 5.13:1 on cream / 4.73:1 on card / 3.53:1 on sky: use it for
+		   toppers and for script accents sitting on light bands.
+
+		   ⚠ THREE coral tokens, and the split is forced rather than fussy.
+		   Navy text needs the accent LIGHTER (>= 0.336 relative luminance);
+		   coral text on cream needs it DARKER (<= 0.263). No single value can
+		   satisfy both, so a site with light bands AND coral fills needs one
+		   of each, with the raw accent kept for decoration that carries no
+		   text at all.
+
+		     --coral      #e8705c  decorative fill only, never behind text
+		     --coralFill  #ea7e6c  fills that DO carry navy text (4.76:1)
+		     --coralMark  #da6956  the wordmark, large text on cream (3.09:1)
+		     --coralInk   #a24e40  small text + script on light grounds       */
+		--coralInk: #a24e40;
+		--coralFill: #ea7e6c;
+		--coralMark: #da6956;
+
+		/* Kit semantic aliases. Stitches reference these. */
+		--primary: var(--coral);
+		--primaryLight: var(--salmon);
+		--secondary: var(--yellow);
+		--secondaryLight: var(--sky);
+		--headerColor: var(--navy);
+		--bodyTextColor: var(--navy);
+		--bodyTextColorWhite: var(--cream);
+
+		/* ── Type ─────────────────────────────────────────────────────────
+		   One fat display voice, one script for warmth, one wide-tracked
+		   geometric for all-caps utility, one neutral grotesque for reading. */
+		--displayFont: "Lilita One", "Arial Black", sans-serif;
+		--scriptFont: "Yellowtail", "Brush Script MT", cursive;
+		--labelFont: "Josefin Sans", "Century Gothic", sans-serif;
+		--bodyFont: "Karla", Helvetica, Arial, sans-serif;
+		/* The kit reaches for --headerFont in a few places */
+		--headerFont: var(--displayFont);
+
+		/* 11px - 22px */
+		--topperFontSize: clamp(0.6875rem, 1.1vw, 1.375rem);
+		/* 34px - 68px, the section h2 size */
+		--headerFontSize: clamp(2.125rem, 5.4vw, 4.25rem);
+		/* 48px - 112px, hero only.
+		   ⚠ The 15vh cap is what makes the fold maths hold. Sized on width
+		   alone, the headline is the single biggest thing in the hero and on a
+		   short-but-wide viewport (1280x720 laptops especially) it pushes the
+		   content past the computed min-height, at which point min-height stops
+		   binding and the band below drops off the fold. Capping against height
+		   too keeps the headline inside the budget it has to live in. */
+		--heroFontSize: min(clamp(3rem, 9vw, 7rem), 14vh);
+		/* 24px - 32px */
+		--wordmarkFontSize: clamp(1.5rem, 2.6vw, 2rem);
+		/* 44px - 140px, the footer lockup */
+		--footerMarkFontSize: clamp(2.75rem, 12vw, 8.75rem);
+		/* 28px - 46px */
+		--scriptFontSize: clamp(1.75rem, 3.6vw, 2.875rem);
 		--bodyFontSize: 1rem;
 		/* 60px - 100px top and bottom */
 		--sectionPadding: clamp(3.75rem, 7.82vw, 6.25rem) 1rem;
 
-		--headerFont: "Roboto", Arial, sans-serif;
-		--bodyFont: "Roboto", Arial, sans-serif;
+		/* ── Above-the-fold budget ────────────────────────────────────────
+		   The hero is sized to whatever is LEFT once these two are taken out
+		   of the viewport, so the cream marquee below it lands exactly on the
+		   fold. Both are fixed heights on purpose: a hero that has to subtract
+		   the height of content it cannot measure has to guess.
+		     navy marquee + nav + hero + cream marquee = 100dvh
+		   ⚠ Change either of these and the hero follows automatically. Change
+		   the marquee's font sizes WITHOUT changing --marqueeHeight and the
+		   type just clips, because .cs-marquee is overflow-clip. */
+		/* ⚠ The two bands are NOT the same height, and matching them was the
+		   original mistake. In the comp the navy strip is ~43px carrying small
+		   uppercase labels; the cream strip is ~112px carrying 32px display
+		   and script type. One shared token forced the cream band to a size
+		   its own typography could not live in. */
+		/* The marquee separator, drawn once as a MASK so a single shape can be
+		   recoloured per band and per position via background-color. A mask
+		   rather than a background-image is what makes the alternating yellow
+		   / sky / salmon suns one asset instead of three.
+		   ⚠ Inline SVG in a url() must be percent-encoded - a raw '#' in a
+		   fill starts a URL fragment and the whole declaration is dropped
+		   with no error, which is why the strokes below use encoded hex. */
+		--sunMask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22%2F%3E%3Cg%20stroke%3D%22%23000%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%3E%3Cline%20x1%3D%2212%22%20y1%3D%221.6%22%20x2%3D%2212%22%20y2%3D%224.6%22%2F%3E%3Cline%20x1%3D%2212%22%20y1%3D%2219.4%22%20x2%3D%2212%22%20y2%3D%2222.4%22%2F%3E%3Cline%20x1%3D%221.6%22%20y1%3D%2212%22%20x2%3D%224.6%22%20y2%3D%2212%22%2F%3E%3Cline%20x1%3D%2219.4%22%20y1%3D%2212%22%20x2%3D%2222.4%22%20y2%3D%2212%22%2F%3E%3Cline%20x1%3D%224.3%22%20y1%3D%224.3%22%20x2%3D%226.4%22%20y2%3D%226.4%22%2F%3E%3Cline%20x1%3D%2217.6%22%20y1%3D%2217.6%22%20x2%3D%2219.7%22%20y2%3D%2219.7%22%2F%3E%3Cline%20x1%3D%224.3%22%20y1%3D%2219.7%22%20x2%3D%226.4%22%20y2%3D%2217.6%22%2F%3E%3Cline%20x1%3D%2217.6%22%20y1%3D%226.4%22%20x2%3D%2219.7%22%20y2%3D%224.3%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E');
+
+		--marqueeHeightNavy: 3rem;
+		/* mobile; the 64rem block raises it for desktop. The band's type clamps
+		   down with the viewport, so a tall band on a phone is just dead space
+		   - and it is space the hero has to give up, since the fold budget is
+		   a fixed total. */
+		--marqueeHeightCream: 4.25rem;
+		/* mobile; the 64rem block below raises it for desktop */
+		--navHeight: 3.5rem;
 	}
 
 	html,
 	body {
 		margin: 0;
 		padding: 0;
-		overflow-x: hidden;
+		/* ⚠ NOT overflow-x: hidden. That forces a scroll container, which
+		   silently kills any view() scroll-driven timeline on the page.
+		   `clip` does the same containment without the side effect. */
+		overflow-x: clip;
+		background-color: var(--cream);
 		font-family: var(--bodyFont);
 		font-size: 100%;
-color: var(--bodyTextColor);
+		color: var(--bodyTextColor);
+	}
+
+	/* ⚠ Replaces the browser default, which is 1px of blue and is very nearly
+	   invisible on the navy and coral bands. The indicator itself only needs
+	   3:1, not 4.5:1, so a single ring colour works on every ground here. */
+	:focus-visible {
+		outline: 3px solid var(--coralInk);
+		outline-offset: 3px;
+		border-radius: (2/16rem);
+	}
+
+	/* Navy bands need the light ring instead */
+	.cs-band-navy :focus-visible {
+		outline-color: var(--yellow);
 	}
 
 	*,
@@ -52,22 +159,33 @@ color: var(--bodyTextColor);
 		padding: 0;
 	}
 
+	/* ⚠ .cs-topper is display:block globally, so its parent must be
+	   display:flex; flex-direction:column; align-items:flex-start or the
+	   pill stretches full width. That is what .cs-content is for.
+	   Colour is --coralInk, NOT --primary: the kit's default would put the
+	   raw accent on a light ground at 2.75:1. On navy bands, override to
+	   --sky or --yellow per section. */
 	.cs-topper {
+		font-family: var(--labelFont);
 		font-size: var(--topperFontSize);
 		line-height: 1.2em;
 		text-transform: uppercase;
 		text-align: inherit;
-		letter-spacing: 0.1em;
-		font-weight: 700;
-		color: var(--primary);
-		margin-bottom: 0.25rem;
+		letter-spacing: 0.28em;
+		font-weight: 600;
+		color: var(--coralInk);
+		margin-bottom: (12/16rem);
 		display: block;
 	}
 
 	.cs-title {
+		font-family: var(--displayFont);
 		font-size: var(--headerFontSize);
-		font-weight: 900;
-		line-height: 1.2em;
+		/* ⚠ Lilita One ships ONE weight. Asking it for 700/900 gets a
+		   browser-synthesised smear with no error, so it is pinned to 400. */
+		font-weight: 400;
+		letter-spacing: -0.01em;
+		line-height: 0.96em;
 		text-align: inherit;
 		max-width: 43.75rem;
 		margin: 0 0 1rem 0;
@@ -76,13 +194,55 @@ color: var(--bodyTextColor);
 	}
 
 	.cs-text {
-		font-size: var(--bodyFontSize);
-		line-height: 1.5em;
+		font-family: var(--bodyFont);
+		/* 17px paragraph */
+		font-size: (17/16rem);
+		font-weight: 400;
+		line-height: 1.6em;
 		text-align: inherit;
 		width: 100%;
 		max-width: 40.625rem;
 		margin: 0;
 		color: var(--bodyTextColor);
+	}
+
+	/* ── Shared idioms ─────────────────────────────────────────────────────
+	   Written down once so later sections copy rather than reinvent. */
+
+	/* The Yellowtail accent. Rotated -3deg per the comp. Sits on light
+	   grounds, hence --coralInk; on navy pass .cs-script-light. */
+	.cs-script {
+		display: inline-block;
+		font-family: var(--scriptFont);
+		font-size: var(--scriptFontSize);
+		font-weight: 400;
+		line-height: 1.1em;
+		color: var(--coralInk);
+		transform: rotate(-3deg);
+		transform-origin: left center;
+	}
+
+	.cs-script-light {
+		color: var(--yellow);
+	}
+
+	/* Wide-tracked Josefin utility label - seals, meta, price/size lines */
+	.cs-label {
+		font-family: var(--labelFont);
+		font-size: (13/16rem);
+		font-weight: 600;
+		letter-spacing: 0.24em;
+		text-transform: uppercase;
+		line-height: 1.2em;
+		color: var(--bodyTextColor);
+	}
+
+	/* ⚠ Hairlines are an inset box-shadow, never a border: a real border
+	   shifts the absolute-positioning origin nav-pill.js measures against
+	   and changes grid track sizing. Buttons are the documented exception
+	   and use a real border - see .cs-button-solid below. */
+	.cs-hairline {
+		box-shadow: inset 0 0 0 1px var(--navy);
 	}
 }
 
@@ -97,30 +257,46 @@ color: var(--bodyTextColor);
 		opacity: 0;
 	}
 
-	// Buttons - can be replaced using CodeStitch's "Button" Stitches. Make sure to clear the default .cs-button-solid/outline styles from any new stitches you place.
+	// Buttons. Pill-shaped per the comp, wide-tracked Josefin label.
+	//
+	// ⚠ The frame is a real BORDER, not the inset box-shadow used everywhere
+	// else on this site. The hover sweep is a :before at z-index -1, which
+	// paints above the element's own background and therefore above an inset
+	// shadow, erasing the frame mid-hover. A border sits outside the padding
+	// box the sweep is measured against, so it survives.
+	//
+	// ⚠ Solid and outline carry the SAME padding and the same 2px border, or
+	// the outline one comes out taller when they sit side by side.
 	.cs-button-solid {
 		z-index: 1;
 		position: relative;
-		display: inline-block;
-		background-color: var(--primary);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		background-color: var(--coralFill);
 		width: auto;
-		padding: (16/16rem) (32/16rem);
+		padding: (15/16rem) (34/16rem);
+		border: 2px solid var(--coralFill);
+		border-radius: (999/16rem);
 		text-decoration: none;
 		text-transform: uppercase;
-		font-size: (16/16rem);
+		font-family: var(--labelFont);
+		font-size: (14/16rem);
+		font-weight: 600;
+		letter-spacing: 0.24em;
 		line-height: (16/16em);
-		font-weight: bold;
-		border-radius: (4/16rem);
 		overflow: hidden;
 
-		// Transition Properties
-		color: var(--bodyTextColorWhite);
+		// ⚠ Dark-on-accent, not light. Cream on this coral is 2.75:1; navy on
+		// it is 4.58:1. Light labels on a brand accent usually fail, and this
+		// one is no exception.
+		color: var(--navy);
 		transition: color 0.3s;
 		transition-delay: 0.1s;
 		text-align: center;
 
 		&:hover {
-			color: #fff;
+			color: var(--cream);
 
 			&:before {
 				width: 100%;
@@ -135,7 +311,7 @@ color: var(--bodyTextColor);
 			content: "";
 			opacity: 1;
 			display: block;
-			background-color: #000;
+			background-color: var(--navy);
 			height: 100%;
 
 			//Transition properties
@@ -144,27 +320,64 @@ color: var(--bodyTextColor);
 		}
 	}
 
+	// Navy pill - the header CTA and the "ADD" buttons
+	.cs-button-navy {
+		background-color: var(--navy);
+		border-color: var(--navy);
+		color: var(--cream);
+
+		&:hover {
+			color: var(--navy);
+		}
+
+		&:before {
+			background-color: var(--yellow);
+		}
+	}
+
+	// Yellow pill - used on navy bands where coral would drop to 4.26:1
+	.cs-button-yellow {
+		background-color: var(--yellow);
+		border-color: var(--yellow);
+		color: var(--navy);
+
+		&:hover {
+			color: var(--yellow);
+		}
+
+		&:before {
+			background-color: var(--navy);
+		}
+	}
+
 	.cs-button-outline {
 		z-index: 1;
 		position: relative;
-		display: inline-block;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
 		width: auto;
-		padding: (16/16rem) (32/16rem);
+		padding: (15/16rem) (34/16rem);
+		border: 2px solid var(--navy);
+		border-radius: (999/16rem);
+		background-color: transparent;
 		text-decoration: none;
 		text-transform: uppercase;
-		font-size: (16/16rem);
+		font-family: var(--labelFont);
+		font-size: (14/16rem);
+		font-weight: 600;
+		letter-spacing: 0.24em;
 		line-height: (16/16em);
-		font-weight: bold;
-		border: 2px solid #000;
+		overflow: hidden;
 
 		// Transition Properties
-		color: #000;
+		color: var(--navy);
 		transition: color 0.3s;
 		transition-delay: 0.1s;
 		text-align: center;
 
 		&:hover {
-			color: #fff;
+			color: var(--cream);
 
 			&:before {
 				width: 100%;
@@ -179,7 +392,7 @@ color: var(--bodyTextColor);
 			content: "";
 			opacity: 1;
 			display: block;
-			background-color: #000;
+			background-color: var(--navy);
 			height: 100%;
 
 			//Transition properties
@@ -252,32 +465,49 @@ color: var(--bodyTextColor);
 
 /* Fonts */
 @media only screen and (min-width: 0px) {
-	// Grab your fonts to locally host from https://gwfh.mranftl.com/fonts
-	/* roboto-regular - latin */
+	// Self-hosted latin-subset woff2, pulled from Google Fonts at build-out.
+	// ~82KB for all four. Any change here must also update the <link rel=
+	// "preload"> tags in _includes/layouts/base.html - a preload pointing at
+	// a font that no longer exists 404s on every page and nothing errors.
+
+	/* Lilita One - display. Headlines, wordmark, marquee, product names. */
+	/* ⚠ SINGLE WEIGHT. Never ask it for 700/900: the browser synthesises a
+	   fake bold silently and the type just quietly degrades. */
 	@font-face {
 		font-style: normal;
-		font-family: "Roboto";
+		font-family: "Lilita One";
 		font-weight: 400;
 		font-display: swap;
-		src: local(""), url("/assets/fonts/roboto-v29-latin-regular.woff2") format("woff2"), /* Chrome 26+, Opera 23+, Firefox 39+ */ url("/assets/fonts/roboto-v29-latin-regular.woff") format("woff"); /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
+		src: url("/assets/fonts/lilita-one-latin-400.woff2") format("woff2");
 	}
 
-	/* roboto-700 - latin */
+	/* Yellowtail - script accent. Taglines, marquee, sign-offs. */
 	@font-face {
 		font-style: normal;
-		font-family: "Roboto";
-		font-weight: 700;
+		font-family: "Yellowtail";
+		font-weight: 400;
 		font-display: swap;
-		src: local(""), url("/assets/fonts/roboto-v29-latin-700.woff2") format("woff2"), /* Chrome 26+, Opera 23+, Firefox 39+ */ url("/assets/fonts/roboto-v29-latin-700.woff") format("woff"); /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
+		src: url("/assets/fonts/yellowtail-latin-400.woff2") format("woff2");
 	}
 
-	/* roboto-900 - latin */
+	/* Josefin Sans - labels, buttons, eyebrows, seals. VARIABLE. */
+	/* ⚠ The 300 600 range is not decoration. Declaring a single weight here
+	   makes the browser synthesise every other one from it, silently. */
 	@font-face {
 		font-style: normal;
-		font-family: "Roboto";
-		font-weight: 900;
+		font-family: "Josefin Sans";
+		font-weight: 300 600;
 		font-display: swap;
-		src: local(""), url("/assets/fonts/roboto-v29-latin-900.woff2") format("woff2"), /* Chrome 26+, Opera 23+, Firefox 39+ */ url("/assets/fonts/roboto-v29-latin-900.woff") format("woff"); /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
+		src: url("/assets/fonts/josefin-sans-latin-var.woff2") format("woff2");
+	}
+
+	/* Karla - body copy. VARIABLE, same range caveat as above. */
+	@font-face {
+		font-style: normal;
+		font-family: "Karla";
+		font-weight: 400 700;
+		font-display: swap;
+		src: url("/assets/fonts/karla-latin-var.woff2") format("woff2");
 	}
 }
 
@@ -1090,232 +1320,472 @@ color: var(--bodyTextColor);
 }
 
 /*-- -------------------------- -->
+<---     Site theming           -->
+<--- -------------------------- -*/
+
+/* Nav. The kit's drawer mechanics and toggle animation are left alone; this
+   only re-skins it. Overrides sit AFTER the kit block so equal-specificity
+   rules win on source order. */
+@media only screen and (min-width: 0px) {
+	#cs-navigation {
+		/* ⚠ z-index needs a position other than static to apply. The header is
+		   not sticky here, but without this a dropdown escapes to the root
+		   stacking context and hides behind page content. */
+		position: relative;
+		z-index: 100;
+		background-color: var(--cream);
+		/* ⚠ Hairline as an inset shadow, not a border: a real border shifts the
+		   absolute-positioning origin nav-pill.js measures against. */
+		box-shadow: inset 0 -1px 0 0 var(--navy);
+
+		/* Pinned, because the hero subtracts this exact value */
+		height: var(--navHeight);
+
+		/* ⚠ No padding here. #cs-navigation already carries `padding: 0 1rem`
+		   from the kit, so adding it to the container too double-padded the
+		   wordmark 16px further in than the hero content below it. */
+		.cs-container {
+			height: 100%;
+		}
+
+		/* ⚠ The kit sizes .cs-logo as a percentage-width flex box with its
+		   contents CENTRED (`width: 18.4%; justify-content: center` at desktop,
+		   40% on mobile) - sized for a wide logo image. With a text wordmark
+		   that centring pushed "Moe Balls" ~49px right of the container edge,
+		   so it never lined up with the hero content underneath. Shrink the box
+		   to its contents and start it flush. */
+		.cs-logo {
+			display: flex;
+			align-items: center;
+			justify-content: flex-start;
+			width: auto;
+			max-width: none;
+			/* WCAG 2.5.8 wants 24x24. A wordmark is a standalone link, not an
+			   inline one, so the sentence exemption does not cover it. */
+			min-height: (44/16rem);
+			text-decoration: none;
+		}
+
+		.cs-wordmark {
+			font-family: var(--displayFont);
+			font-size: var(--wordmarkFontSize);
+			font-weight: 400;
+			letter-spacing: -0.01em;
+			line-height: 1em;
+			/* A logotype is exempt from 1.4.3, but it clears large-text 3:1
+			   here anyway, which is cheaper than relying on the exemption. */
+			color: var(--coralMark);
+		}
+
+		.cs-li-link {
+			/* WCAG 2.5.8 wants 24x24. A nav link is standalone, so the
+			   "inline" exemption does not cover it, and the bare line box is
+			   only ~20px tall. */
+			display: inline-flex;
+			align-items: center;
+			min-height: (24/16rem);
+			padding: (6/16rem) 0;
+			font-family: var(--labelFont);
+			font-size: (13/16rem);
+			font-weight: 600;
+			letter-spacing: 0.24em;
+			text-transform: uppercase;
+			color: var(--navy);
+
+			&:hover {
+				color: var(--coralInk);
+			}
+
+			&.cs-active {
+				color: var(--coralInk);
+			}
+		}
+
+		.cs-nav-cta {
+			display: none;
+		}
+	}
+}
+
+@media only screen and (min-width: 64rem) {
+	:root {
+		--navHeight: 4.5rem;
+		--marqueeHeightCream: 5.25rem;
+	}
+
+	#cs-navigation {
+		.cs-container {
+			height: 100%;
+		}
+
+		/* ⚠ The kit leaves .cs-nav as display: block at desktop, so the CTA -
+		   which is a sibling of .cs-ul-wrapper - drops onto its own row below
+		   the links. Making the nav a flex row puts it back inline. */
+		.cs-nav {
+			display: flex;
+			align-items: center;
+		}
+
+		.cs-nav-cta {
+			display: inline-flex;
+			flex-shrink: 0;
+			margin-left: (32/16rem);
+			padding: (12/16rem) (26/16rem);
+			font-size: (12/16rem);
+		}
+	}
+}
+
+/* Marquee. Lives in root.less rather than local.less because it is used both
+   above the fold (navy) and below it (cream) - if the base rules sat in
+   local.css the second one would flash unstyled on a production load. */
+@media only screen and (min-width: 0px) {
+	.cs-marquee {
+		/* ⚠ clip, not hidden. overflow-x: hidden on a section forces a scroll
+		   container and silently kills any view() timeline on the page. */
+		overflow-x: clip;
+		width: 100%;
+	}
+
+	/* ⚠ Centred by giving the track and list full height rather than by making
+	   .cs-marquee a flex container. As a flex ITEM the track would inherit
+	   flex-shrink: 1 and get squeezed from its natural width down to the
+	   container width, which silently breaks the -50% translate the seamless
+	   loop depends on. */
+	/* ⚠ The duration is NOT a free-floating taste value - it is tied to the
+	   repeat count in index.html. The keyframe translates by -50%, i.e. one
+	   whole list copy, so the distance travelled scales with how many times
+	   the items repeat. Raising the repeats from 2 to 4 without touching this
+	   number silently tripled the scroll speed (38px/s -> 118px/s), which is
+	   what made the bands feel frantic. Each band sets its own duration below
+	   so both settle at roughly 32px/s.
+	   ⚠ Change the repeat count and you must re-tune these. */
+	.cs-marquee-track {
+		display: flex;
+		height: 100%;
+		width: max-content;
+		animation: cs-marquee-scroll var(--marqueeDuration, 120s) linear infinite;
+	}
+
+	.cs-marquee-reverse {
+		animation-direction: reverse;
+	}
+
+	/* ⚠ Spacing here is a plain, even `gap` and nothing else.
+	   It used to be `justify-content: space-around` plus `min-width: 100vw`,
+	   which guaranteed the list filled the viewport but distributed the
+	   leftover space as half-gaps around every item - so each word carried a
+	   visible chunk of dead space on its left and the rhythm was uneven.
+	   The fill guarantee now comes from REPEATING the item sequence in the
+	   markup until the list is naturally wider than any viewport, which keeps
+	   every gap identical. See the {% for %} loops in index.html. */
+	.cs-marquee-list {
+		display: flex;
+		align-items: center;
+		height: 100%;
+		gap: (46/16rem);
+		margin: 0;
+		padding: 0 (46/16rem) 0 0;
+		list-style: none;
+	}
+
+	.cs-marquee-item {
+		display: flex;
+		align-items: center;
+		gap: (46/16rem);
+		/* ⚠ NOT optional, and it fails silently without it. The kit's base
+		   element styles carry `li { color: var(--bodyTextColor) }`, which
+		   MATCHES these items directly - and a direct match beats an inherited
+		   value no matter how specific the ancestor's rule is. Setting the
+		   colour on .cs-marquee-navy therefore does nothing, and the strapline
+		   renders navy-on-navy: present in the DOM, correct in the a11y tree,
+		   invisible on screen. */
+		color: inherit;
+		white-space: nowrap;
+		font-family: var(--labelFont);
+		font-weight: 600;
+		text-transform: uppercase;
+
+		/* The separator. A sun rather than a dot, per the comp: drawn as a
+		   mask so a single shape can take any colour from background-color,
+		   which is what lets them alternate down the band. */
+		&:after {
+			content: "";
+			display: block;
+			flex-shrink: 0;
+			width: (26/16rem);
+			height: (26/16rem);
+			background-color: currentColor;
+			mask-image: var(--sunMask);
+			mask-repeat: no-repeat;
+			mask-position: center;
+			mask-size: contain;
+			-webkit-mask-image: var(--sunMask);
+			-webkit-mask-repeat: no-repeat;
+			-webkit-mask-position: center;
+			-webkit-mask-size: contain;
+		}
+	}
+
+	.cs-marquee-display {
+		font-family: var(--displayFont);
+		/* ⚠ Lilita One is single-weight: 400 only, never 700 */
+		font-weight: 400;
+		letter-spacing: -0.01em;
+		text-transform: none;
+	}
+
+	.cs-marquee-script {
+		font-family: var(--scriptFont);
+		font-weight: 400;
+		letter-spacing: 0;
+		text-transform: none;
+	}
+
+	/* ── Navy band: small uppercase labels, short ─────────────────────────── */
+	.cs-marquee-navy {
+		/* ~3730px per copy at 32px/s */
+		--marqueeDuration: 117s;
+		height: var(--marqueeHeightNavy);
+		background-color: var(--navy);
+		color: var(--cream);
+
+		.cs-marquee-item {
+			font-size: (15/16rem);
+			letter-spacing: 0.3em;
+		}
+
+		/* alternating, as in the comp */
+		.cs-marquee-item:nth-child(3n + 1):after {
+			color: var(--salmon);
+		}
+		.cs-marquee-item:nth-child(3n + 2):after {
+			color: var(--sky);
+		}
+		.cs-marquee-item:nth-child(3n + 3):after {
+			color: var(--yellow);
+		}
+	}
+
+	/* ── Cream band: the big one under the hero ───────────────────────────── */
+	.cs-marquee-cream {
+		/* ~4490px per copy at 32px/s */
+		--marqueeDuration: 140s;
+		height: var(--marqueeHeightCream);
+		background-color: var(--cream);
+		color: var(--navy);
+		box-shadow: inset 0 -1px 0 0 var(--navy), inset 0 1px 0 0 var(--navy);
+
+		.cs-marquee-item {
+			/* 17px - 22px */
+			font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+			letter-spacing: 0.28em;
+		}
+
+		.cs-marquee-display {
+			/* 24px - 32px */
+			font-size: clamp(1.5rem, 2.2vw, 2rem);
+			letter-spacing: -0.01em;
+		}
+
+		.cs-marquee-script {
+			/* 26px - 34px */
+			font-size: clamp(1.625rem, 2.4vw, 2.125rem);
+			/* ⚠ --coralMark, not --coralInk. It is the brighter of the two and
+			   matches the comp, and it is only usable BECAUSE this clamp never
+			   drops below 26px: at >=24px WCAG large-text applies and 3:1 is
+			   enough (this is 3.09:1). Lower the clamp floor under 24px and
+			   this quietly becomes a failure - use --coralInk if that happens. */
+			color: var(--coralMark);
+			letter-spacing: 0;
+		}
+
+		.cs-marquee-item:nth-child(3n + 1):after {
+			color: var(--yellow);
+		}
+		.cs-marquee-item:nth-child(3n + 2):after {
+			color: var(--yellow);
+		}
+		.cs-marquee-item:nth-child(3n + 3):after {
+			color: var(--sky);
+		}
+	}
+
+	@keyframes cs-marquee-scroll {
+		to {
+			/* one full list copy, trailing gap included */
+			transform: translateX(-50%);
+		}
+	}
+
+	/* Motion is decorative here, so honour the OS setting outright */
+	@media (prefers-reduced-motion: reduce) {
+		.cs-marquee-track {
+			animation: none;
+		}
+		.cs-marquee {
+			overflow-x: auto;
+		}
+	}
+
+	/* Screen-reader-only, for the form label in the CTA */
+	.cs-sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	/* Photo dropzone. Stands in for photography that has not been chosen yet.
+	   Costs no bytes and cannot 404, unlike a placeholder image file. */
+	.cs-photo-slot {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: (6/16rem);
+		width: 100%;
+		height: 100%;
+		padding: (24/16rem);
+		text-align: center;
+		background-color: var(--card);
+		box-shadow: inset 0 0 0 2px rgba(27, 44, 107, 0.28);
+	}
+
+	.cs-slot-label {
+		font-family: var(--labelFont);
+		font-size: (12/16rem);
+		font-weight: 600;
+		letter-spacing: 0.24em;
+		text-transform: uppercase;
+		color: var(--navy);
+	}
+
+	.cs-slot-hint {
+		max-width: (26/1rem);
+		font-family: var(--bodyFont);
+		font-size: (14/16rem);
+		line-height: 1.4em;
+		color: var(--coralInk);
+	}
+}
+
+/*-- -------------------------- -->
 <---          Footer            -->
 <--- -------------------------- -*/
 
 /* Mobile - 360px */
 @media only screen and (min-width: 0px) {
 	#cs-footer-275 {
-		padding: var(--sectionPadding);
-		background-color: #1a1a1a;
+		padding: clamp(3.5rem, 7vw, 5.5rem) 1rem clamp(2rem, 4vw, 3rem);
+		background-color: var(--navy);
+		text-align: center;
 
 		.cs-container {
 			width: 100%;
-			/* reset on tablet */
-			max-width: (550/16rem);
+			max-width: (1280/16rem);
 			margin: auto;
 			display: flex;
-			justify-content: flex-start;
-			align-items: flex-start;
-			flex-wrap: wrap;
-			column-gap: (88/16rem);
-			row-gap: (32/16rem);
-		}
-
-		.cs-logo-group {
-			/* takes up all the space, lets the other ul's wrap below it */
-			width: 100%;
-			position: relative;
+			flex-direction: column;
+			align-items: center;
+			gap: (20/16rem);
 		}
 
 		.cs-logo {
-			/* 210px - 240px */
-			width: clamp(13.125rem, 8vw, 15rem);
-			height: auto;
 			display: block;
-			/* 28px - 44px */
-			margin-bottom: clamp(1.75rem, 4.17vw, 2.75rem);
+			text-decoration: none;
+			/* the wordmark is the hit area, and it is enormous */
 		}
 
-		.cs-logo-img {
-			width: 100%;
-			height: auto;
-		}
-
-		.cs-text {
-			color: var(--bodyTextColorWhite);
-			margin-bottom: (16/16rem);
-		}
-
-		.cs-social {
-			display: inline-flex;
-			flex-direction: column;
-			justify-content: flex-start;
-			gap: (12/16rem);
-			position: absolute;
-			top: 0;
-			right: 0;
-		}
-
-		.cs-social-link {
-			width: (24/16rem);
-			height: (24/16rem);
-			background-color: #4e4b66;
-			border-radius: 50%;
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			position: relative;
-			z-index: 1;
-			transition: transform 0.3s, background-color 0.3s;
-
-			&:hover {
-				background-color: #1a1a1a;
-				transform: translateY(-0.1875rem);
-			}
-		}
-
-		.cs-social-img {
-			height: (13/16rem);
-			width: auto;
+		.cs-footer-mark {
 			display: block;
+			font-family: var(--displayFont);
+			font-size: var(--footerMarkFontSize);
+			font-weight: 400;
+			letter-spacing: -0.01em;
+			line-height: 0.9em;
+			color: var(--salmon);
 		}
 
-		/* Navigation Links */
+		.cs-signoff {
+			/* sits under the wordmark, nudged left so the rotation reads */
+			transform: rotate(-3deg);
+			margin-top: (-4/16rem);
+		}
+
 		.cs-nav {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: (14/16rem) (34/16rem);
+			margin: (20/16rem) 0 0 0;
 			padding: 0;
-			margin: 0;
-		}
-
-		.cs-nav-li {
 			list-style: none;
-			margin-bottom: (16/16rem);
-			&:last-of-type {
-				margin-bottom: 0;
-			}
-		}
-
-		.cs-header {
-			font-size: (16/16rem);
-			line-height: 1.5em;
-			font-weight: 700;
-			color: var(--bodyTextColorWhite);
-			position: relative;
-
-			&:after {
-				content: "";
-				width: (32/16rem);
-				height: (4/16rem);
-				margin: (16/16rem) auto (24/16rem) 0;
-				background: var(--primary);
-				opacity: 1;
-				position: relative;
-				display: block;
-			}
 		}
 
 		.cs-nav-link {
-			font-size: (16/16rem);
+			display: inline-flex;
+			align-items: center;
+			/* WCAG 2.5.8: a footer link is standalone, so it needs a real hit
+			   area. A bare text link is only its ~20px line box. */
+			min-height: (24/16rem);
+			padding: (4/16rem) 0;
+			font-family: var(--labelFont);
+			font-size: (13/16rem);
+			font-weight: 600;
+			letter-spacing: 0.24em;
+			text-transform: uppercase;
 			text-decoration: none;
-			line-height: 1.5em;
-			color: var(--bodyTextColorWhite);
-			position: relative;
-
-			&:before {
-				/* underline */
-				content: "";
-				width: 0%;
-				height: (2/16rem);
-				background: var(--bodyTextColorWhite);
-				opacity: 1;
-				position: absolute;
-				display: block;
-				bottom: (-2/16rem);
-				left: 0;
-				transition: width 0.3s;
-			}
+			color: var(--cream);
 
 			&:hover {
-				&:before {
-					width: 100%;
-				}
+				color: var(--yellow);
 			}
 		}
 
-		/* Contact Links */
 		.cs-contact {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: (8/16rem) (28/16rem);
 			margin: 0;
 			padding: 0;
-			width: 35%;
-		}
-
-		.cs-contact-li {
 			list-style: none;
-			margin-bottom: (0/16rem);
-			&:last-of-type {
-				margin-bottom: 0;
-			}
 		}
 
 		.cs-contact-link {
-			font-size: (16/16rem);
+			display: inline-flex;
+			align-items: center;
+			min-height: (24/16rem);
+			padding: (4/16rem) 0;
+			font-family: var(--bodyFont);
+			font-size: (15/16rem);
 			text-decoration: none;
-			line-height: 1.5em;
-			text-align: left;
-			color: var(--bodyTextColorWhite);
-			display: inline-block;
+			color: var(--sky);
 
 			&:hover {
+				color: var(--yellow);
 				text-decoration: underline;
 			}
 		}
 
-		.cs-address {
-			font-size: (16/16rem);
-			margin-bottom: (20/16rem);
-		}
-	}
-}
-
-/* Tablet - 768px */
-@media only screen and (min-width: 48rem) {
-	#cs-footer-275 {
-		.cs-container {
-			max-width: (1280/16rem);
-			row-gap: 0;
-		}
-
-		.cs-contact {
-			flex-direction: row;
-			justify-content: space-between;
-			border-top: none;
-		}
-
-		.cs-contact-li {
-			margin: 0;
-		}
-	}
-}
-
-/* Small Desktop - 1024px */
-@media only screen and (min-width: 64rem) {
-	#cs-footer-275 {
-		.cs-container {
-			/* pushes all flex children to the top */
-			align-items: flex-start;
-			justify-content: flex-end;
-		}
-
-		.cs-logo-group {
-			/* pushes everything to the right of it as far as possible in a flexbox */
-			margin-right: auto;
-			width: auto;
-			max-width: (305/16rem);
-		}
-
-		.cs-text {
-			width: 100%;
-		}
-
-		.cs-social {
-			flex-direction: row;
-			position: relative;
-			top: auto;
-			right: auto;
-		}
-
-		.cs-contact {
-			width: auto;
+		.cs-disclaimer {
+			max-width: (34/1rem);
+			margin: (12/16rem) 0 0 0;
+			font-family: var(--labelFont);
+			font-size: (12/16rem);
+			font-weight: 400;
+			letter-spacing: 0.12em;
+			line-height: 1.6em;
+			text-transform: uppercase;
+			/* 4.9:1 on navy - it is a real statement, not decoration, so it has
+			   to stay readable rather than fading into the band. */
+			color: #9fb3d4;
 		}
 	}
 }
